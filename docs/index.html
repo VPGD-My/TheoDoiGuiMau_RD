@@ -577,6 +577,18 @@ tr.mrow[hidden]{display:none}
 .ghc{aspect-ratio:1/1;border-radius:3px;background:var(--surface-alt);outline:1px solid rgba(0,0,0,.04);outline-offset:-1px;min-width:0}
 .ghc.l1{background:#B7E4A8}.ghc.l2{background:#6CC458}.ghc.l3{background:#2E9A1F}.ghc.l4{background:#0C6602}
 .ghleg{display:flex;justify-content:flex-end;align-items:center;gap:4px;font-size:11px;color:var(--muted);margin-top:8px}.ghleg .ghc{width:11px;height:11px;display:inline-block}
+
+/* ===== Không trial ===== */
+.btn.notrial{border-color:#C98A1B;color:#8A5A00}.btn.notrial:hover{background:#FFF2CC}
+.ntbox{margin-top:10px;border:1px solid #E5C46B;background:#FFF7DD;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:5px}
+.ntbox b{color:#8A5A00}.ntbox em{color:var(--danger);font-style:normal}
+.ntbox textarea{min-height:56px;width:100%;box-sizing:border-box;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text)}
+:root[data-theme="dark"] .ntbox{background:#3A3115;border-color:#7A6522}:root[data-theme="dark"] .ntbox b{color:#E8C46B}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ntbox{background:#3A3115;border-color:#7A6522}:root:not([data-theme="light"]) .ntbox b{color:#E8C46B}}
+.skiptag{font-size:11px;font-weight:700;padding:1px 8px;border-radius:6px;background:#FFF2CC;color:#8A5A00}
+.task.skipped{opacity:.85}.num.skip{background:var(--surface-alt);color:var(--muted)}
+.mx td.c.skip{background:repeating-linear-gradient(45deg,var(--surface-alt),var(--surface-alt) 4px,transparent 4px,transparent 8px);color:var(--muted);font-weight:700}
+li.skip>.dot{background:var(--surface-alt)!important;color:var(--muted)!important}.st.skip{background:#FFF2CC;color:#8A5A00}
 </style>
 </head>
 <body>
@@ -687,6 +699,8 @@ function norm(r){
   if(!g.pass&&r.status==="launched")g.pass={result:"yes"};
   r._t=tk;r._g=g;return r}
 const tDone=(r,n)=>{const v=r._t[n];return !!(v&&(v.doneAt||v.legacy))};
+const tSkip=(r,n)=>!!(r._t[n]&&r._t[n].skipped&&r._t[n].doneAt);
+const bSkip=(r,i)=>B[i].t.length>0&&B[i].t.every(n=>tSkip(r,n))&&!B[i].g;
 function bDone(r,i){const b=B[i];return b.t.every(n=>tDone(r,n))&&(!b.g||(r._g[b.g]&&r._g[b.g].result==="yes"))}
 function curBlock(r){for(let i=0;i<B.length;i++)if(!bDone(r,i))return i;return B.length}
 function blockDoneAt(r,i){const b=B[i];const ts=b.t.map(n=>r._t[n]&&r._t[n].doneAt).concat(b.g&&r._g[b.g]?[r._g[b.g].at]:[]);if(ts.some(x=>!x))return null;return ts.sort().pop()}
@@ -805,7 +819,7 @@ function showNote(id,btn){const r=rows().find(x=>x.id===id);if(!r)return;let p=d
   const h=p.offsetHeight||260;p.style.top=(b.bottom+6+h>window.innerHeight?Math.max(8,b.top-6-h):b.bottom+6)+"px"}
 function hidePop(){const p=document.getElementById("pop");if(p)p.hidden=true}
 function matrixHTML(v){const d=actDept();
-  return `<p class="small" style="margin:0 0 6px">✓ xong · ● đến lượt · ô nổi bật: đến lượt ${DEPT[d]} · ✉ có ghi chú, bấm để xem. Trỏ chuột vào bước để xem tên bước.</p><div class="scroll" style="padding:8px"><table class="mx"><colgroup><col style="width:22%">${B.map(()=>"<col>").join("")}<col style="width:27%"></colgroup><thead><tr><th>Dự án</th>${B.map((b,i)=>`<th class="${b.d===d?"mine":""}" title="${esc(b.n)}"><span class="bn">${i+1}</span>${DEPT[b.d]}</th>`).join("")}<th>Trạng thái hiện tại</th></tr></thead><tbody>${v.map(r=>`<tr class="${(()=>{const c=curBlock(r);return c<NB&&B[c].d===d?"myturn":""})()}"><td class="rn" data-open="${r.id}">${(()=>{const c=curBlock(r);const t=c<NB&&B[c].d===d;const ba=needAsg(r,d);return t||r.projectCode?`<div class="l0">${t?'<span class="turnpill">ĐẾN LƯỢT</span>':""}${ba?'<span class="bellchip ic" title="Cần phân công – chưa có PIC" aria-label="Cần phân công">🔔</span>':""}${r.projectCode?`<span class="pcode sm">${esc(r.projectCode)}</span>`:""}</div>`:""})()}<div class="l1"><b title="${esc(r.customer)}">${esc(r.customer)}</b></div><div class="l2 small" title="${esc(r.application||"")}">${esc(r.application||"")}</div>${(()=>{const fl=flags(r).filter(f=>f[0]!=="bad");return fl.length?`<div class="l2">${fl.map(f=>`<span class="flag ${f[0]}">${esc(f[1])}</span>`).join("")}</div>`:""})()}</td>${B.map((b,i)=>{const s=bState(r,i);return `<td class="c ${s==="done"?"done":s==="cur"?"cur":s==="early"?"part":""} ${b.d===d?"mine":""}" data-open="${r.id}" data-block="${i}" title="${esc(b.n)}">${s==="done"?"✓":s==="cur"?"●":s==="early"?"◐":""}</td>`}).join("")}<td class="stt">${statusHTML(r)}</td></tr>`).join("")}</tbody></table></div>`}
+  return `<p class="small" style="margin:0 0 6px">✓ xong · ● đến lượt · ô nổi bật: đến lượt ${DEPT[d]} · ✉ có ghi chú, bấm để xem. Trỏ chuột vào bước để xem tên bước.</p><div class="scroll" style="padding:8px"><table class="mx"><colgroup><col style="width:22%">${B.map(()=>"<col>").join("")}<col style="width:27%"></colgroup><thead><tr><th>Dự án</th>${B.map((b,i)=>`<th class="${b.d===d?"mine":""}" title="${esc(b.n)}"><span class="bn">${i+1}</span>${DEPT[b.d]}</th>`).join("")}<th>Trạng thái hiện tại</th></tr></thead><tbody>${v.map(r=>`<tr class="${(()=>{const c=curBlock(r);return c<NB&&B[c].d===d?"myturn":""})()}"><td class="rn" data-open="${r.id}">${(()=>{const c=curBlock(r);const t=c<NB&&B[c].d===d;const ba=needAsg(r,d);return t||r.projectCode?`<div class="l0">${t?'<span class="turnpill">ĐẾN LƯỢT</span>':""}${ba?'<span class="bellchip ic" title="Cần phân công – chưa có PIC" aria-label="Cần phân công">🔔</span>':""}${r.projectCode?`<span class="pcode sm">${esc(r.projectCode)}</span>`:""}</div>`:""})()}<div class="l1"><b title="${esc(r.customer)}">${esc(r.customer)}</b></div><div class="l2 small" title="${esc(r.application||"")}">${esc(r.application||"")}</div>${(()=>{const fl=flags(r).filter(f=>f[0]!=="bad");return fl.length?`<div class="l2">${fl.map(f=>`<span class="flag ${f[0]}">${esc(f[1])}</span>`).join("")}</div>`:""})()}</td>${B.map((b,i)=>{const s=bState(r,i);const sk=s==="done"&&bSkip(r,i);return `<td class="c ${sk?"skip":s==="done"?"done":s==="cur"?"cur":s==="early"?"part":""} ${b.d===d?"mine":""}" data-open="${r.id}" data-block="${i}" title="${esc(b.n)}${sk?" · bỏ qua (không trial)":""}">${sk?"–":s==="done"?"✓":s==="cur"?"●":s==="early"?"◐":""}</td>`}).join("")}<td class="stt">${statusHTML(r)}</td></tr>`).join("")}</tbody></table></div>`}
 function listHTML(v){const d=actDept();return `<div class="list"><div class="row head"><div>STT</div><div>Đơn vị nhận mẫu</div><div>Bước hiện tại</div><div>Việc của ${DEPT[d]}</div><div>Thời gian</div><div>Người đăng ký · PIC</div></div>${v.map((r,i)=>{const c=curBlock(r);const b=B[Math.min(c,NB-1)];const mine=r.status==="active"?myOpen(r,d).filter(x=>x.i===c):[];const ra=c<B.length?readyAt(r,c):null;
   return `<div class="row item" tabindex="0" data-open="${r.id}"><div class="no">${i+1}</div><div class="cust">${pcode(r)}<b>${esc(r.customer)}${r.application?" – "+esc(r.application):""}</b>${flags(r).map(f=>`<span class="flag ${f[0]}">${esc(f[1])}</span>`).join("")}</div>
   <div>${r.status!=="active"?(r.status==="launched"?"Hoàn thành":"Đã hủy"+(r.closeReason?": "+esc(r.closeReason):"")):`<b>${c+1}.</b> ${esc(b.n)} ${pill(b.d)}`}<div class="bar"><i style="width:${progress(r)}%"></i></div></div>
@@ -848,10 +862,15 @@ function fieldHTML(k,r,ed,req){const f=F[k];const v=val(r,k);const dis=ed?"":"di
 function collect(){document.querySelectorAll(".drawer [data-k]").forEach(el=>{if(!el.disabled)S.draft[el.dataset.k]=el.value.trim()})}
 const stLbl={done:["done","Xong"],cur:["cur","Đến lượt"],early:["early","Đang nhập trước"],wait:["wait","Chưa đến lượt"]};
 function taskHTML(r,n,i,active){const tk=TK[n];const v=r._t[n]||{};const dn=tDone(r,n);const bb=B[i];const gl=!!(bb.g&&!bb.gNeed.includes(+n)&&!(r._g[bb.g]&&r._g[bb.g].result==="yes"));const mine=canAct(tk.d)&&active&&!gl;
+  if(dn&&v.skipped){const un=+n===6&&canAct("RD")&&active&&curBlock(r)<=6+0&&!B.slice(6).some((b,k)=>b.t.some(x=>tDone(r,x)));
+    return `<div class="task skipped"><div class="task-h"><span class="num skip">${DN[n]}</span><b style="font-weight:600">${esc(tk.t)}</b><span class="skiptag">${+n===6?"Không trial":"Bỏ qua"}</span>${+n===6?`<span class="small">${esc(nameOf(v.doneBy))} · ${fmtDT(v.doneAt)}</span>`:""}</div>
+    ${+n===6?`<p class="small" style="margin:2px 0 0"><b>Lý do / nguồn mẫu:</b> ${esc(v.skipReason||"–")}</p>${un?`<div class="acts"><button class="btn sm" data-unskip="1">Bỏ “Không trial”</button></div><div class="err" id="err-6"></div>`:""}`:""}</div>`}
+  const nt=+n===6&&mine&&!dn;
   return `<div class="task"><div class="task-h"><span class="num ${dn?"ok":""}">${DN[n]}</span><b style="font-weight:600">${esc(tk.t)}</b>
   ${dn?`<span class="small">✓ ${v.doneAt?esc(nameOf(v.doneBy))+" · "+fmtDT(v.doneAt)+" · mất "+dur(taskDur(r,n,i)):"đã xong"}</span>`:v.startedAt?`<span class="small">Bắt đầu nhập ${fmtDT(v.startedAt)}</span>`:""}</div>
   ${gl&&!dn?`<p class="small" style="margin:0 0 6px">Cần ra quyết định ở trên trước khi nhập ô này.</p>`:""}<div class="fields">${tk.r.map(k=>fieldHTML(k,r,mine&&!dn,true)).join("")}</div>
-  ${mine?`<div class="acts">${dn?`<button class="btn sm" data-undo="${n}">Bỏ xác nhận để sửa</button>`:`<button class="btn sm" data-savetask="${n}">Lưu nháp</button><button class="btn sm primary" data-confirm="${n}">Xác nhận xong ô ${DN[n]}</button>`}</div><div class="err" id="err-${n}"></div>`:""}</div>`}
+  ${mine?`<div class="acts">${dn?`<button class="btn sm" data-undo="${n}">Bỏ xác nhận để sửa</button>`:`<button class="btn sm" data-savetask="${n}">Lưu nháp</button><button class="btn sm primary" data-confirm="${n}">Xác nhận xong ô ${DN[n]}</button>${nt?`<button class="btn sm notrial" data-notrial="1" aria-expanded="${!!S.noTrial}">Không trial</button>`:""}`}</div>
+  ${nt&&S.noTrial?`<div class="ntbox"><b>Không trial – chuyển thẳng sang bước 7 Gửi mẫu</b><label class="small" for="nt-reason">Lý do / nguồn mẫu <em>*</em></label><textarea id="nt-reason" placeholder="VD: dùng mẫu thương phẩm có sẵn LOT …, khách đã duyệt TDS">${esc(S.noTrialReason||"")}</textarea><div class="small">Bước 5 (Kế hoạch trial) và bước 6 (R&D lấy mẫu, kiểm nghiệm) được đánh dấu “Bỏ qua”. Kinh doanh nhận thông báo đến lượt bước 7.</div><div class="acts"><button class="btn sm primary" data-notrialok="1">Xác nhận không trial</button><button class="btn sm" data-notrial="1">Hủy</button></div></div>`:""}<div class="err" id="err-${n}"></div>`:""}</div>`}
 function blockHTML(r,i){const b=B[i];const s=bState(r,i);const active=r.status==="active";const d=actDept();const mine=b.d===d;
   const locked=s==="wait"&&r.status==="active";const open=!locked&&(S.expanded[i]!==undefined?S.expanded[i]:(s==="cur"&&r.status==="active")||(i===S.openBlock&&s!=="wait"));
   let inner="";
@@ -864,8 +883,9 @@ function blockHTML(r,i){const b=B[i];const s=bState(r,i);const active=r.status==
     if(b.pend){const can=canAct("KH")&&active;inner+=`<div class="task"><div class="task-h"><b style="font-weight:600">Pending</b>${r.pending?' <span class="flag bad">Đang pending</span>':""}</div><div class="fields">${fieldHTML("pendingReason",r,can,false)}</div>${can?`<div class="acts"><button class="btn sm" data-act="pending">${r.pending?"Bỏ pending":"Báo pending"}</button></div><div class="err" id="err-pend"></div>`:""}</div>`}
   }
   const bd=blockDur(r,i);const ra=readyAt(r,i);
-  return `<li class="${s} ${mine?"mine":""}" id="blk-${i}"><span class="dot">${s==="done"?"✓":i+1}</span>
-  <${locked?'div':'button'} class="bh" ${locked?'style="opacity:.6"':`data-toggle="${i}" aria-expanded="${open}"`}><b>${esc(b.n)}</b>${pill(b.d)}<span class="st ${stLbl[s][0]}">${stLbl[s][1]}</span><span class="small">${b.p}${bd!=null?" · "+dur(bd):s==="cur"&&ra?" · đã chờ "+dur(Date.now()-new Date(ra)):""}</span><span class="grow"></span><span class="small">${locked?"":open?"Thu gọn":"Xem"}</span></${locked?'div':'button'}>
+  const sk=s==="done"&&bSkip(r,i);
+  return `<li class="${s} ${sk?"skip":""} ${mine?"mine":""}" id="blk-${i}"><span class="dot">${sk?"–":s==="done"?"✓":i+1}</span>
+  <${locked?'div':'button'} class="bh" ${locked?'style="opacity:.6"':`data-toggle="${i}" aria-expanded="${open}"`}><b>${esc(b.n)}</b>${pill(b.d)}<span class="st ${sk?"skip":stLbl[s][0]}">${sk?"Bỏ qua · không trial":stLbl[s][1]}</span><span class="small">${b.p}${sk?"":bd!=null?" · "+dur(bd):s==="cur"&&ra?" · đã chờ "+dur(Date.now()-new Date(ra)):""}</span><span class="grow"></span><span class="small">${locked?"":open?"Thu gọn":"Xem"}</span></${locked?'div':'button'}>
   ${open?`<div class="bb">${inner}</div>`:""}</li>`}
 function renderDrawer(){ppHide();const isNew=S.openId==="new";const r=isNew?null:rows().find(x=>x.id===S.openId);if(!isNew&&!r){closeDrawer();return}
   const sy=document.querySelector(".drawer")?.scrollTop||0;let body="";const d=actDept();
@@ -892,7 +912,7 @@ function renderDrawer(){ppHide();const isNew=S.openId==="new";const r=isNew?null
   const dr=document.querySelector(".drawer");if(dr)dr.scrollTop=sy;
   if(S._scrollTo!=null){const el=document.getElementById("blk-"+S._scrollTo);if(el&&dr)dr.scrollTop=el.offsetTop-80;S._scrollTo=null}}
 function openDrawer(id,block){S.ifFilled=null;S.ifInfo=null;S.ifDupAck=false;S.closeMode=null;S.notify=null;S.openId=id;S.draft={};S.expanded={};S.openBlock=block!=null?+block:null;if(block!=null)S._scrollTo=+block;renderDrawer();setTimeout(()=>document.querySelector(".drawer .x")?.focus({preventScroll:true}),0)}
-function closeDrawer(){const cpd=document.getElementById("custpop");if(cpd)cpd.hidden=true;S.ifFilled=null;S.ifInfo=null;S.ifDupAck=false;S.closeMode=null;S.openId=null;S.draft={};$("#drawerRoot").innerHTML=""}
+function closeDrawer(){S.noTrial=false;S.noTrialReason="";const cpd=document.getElementById("custpop");if(cpd)cpd.hidden=true;S.ifFilled=null;S.ifInfo=null;S.ifDupAck=false;S.closeMode=null;S.openId=null;S.draft={};$("#drawerRoot").innerHTML=""}
 function toast(t){const e=document.createElement("div");e.className="toast";e.setAttribute("role","status");e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2400)}
 
 /* ---------- Supabase: kết nối ---------- */
@@ -921,7 +941,7 @@ function auditText(a){
 async function loadAll(){
   const [ps,ts,gs,cs,ns,us,au,cu]=await Promise.all([
     sel("projects",PCOLS,q=>q.order("created_at")),
-    sel("project_tasks","project_id,task_no,round,status,started_at,started_by,done_at,done_by"),
+    sel("project_tasks","project_id,task_no,round,status,started_at,started_by,done_at,done_by,skipped,skip_reason"),
     sel("project_gates","project_id,gate,round,result,reason,decided_at,decided_by"),
     sel("project_comments","id,project_id,to_dept_code,task_no,body,author_dept,created_at,created_by,mention_user_ids,reply_to_comment_id"),
     sel("project_notices","id,project_id,to_dept_codes,body,author_dept,created_at,created_by"),
@@ -936,7 +956,7 @@ async function loadAll(){
     FIELD_COLS.forEach(c=>{const v=p[c];r[camel(c)]=v==null?"":(typeof v==="object"?v:String(v))});r.customerId=sid(p.customer_id);r.projectCode=p.project_code||"";
     Object.assign(r,{status:p.status==="cancelled"?"closed":p.status,round:p.round,pending:p.is_pending,pendingReason:p.pending_reason||"",closeReason:p.cancel_reason||"",closeType:p.cancel_type,closedAt:p.cancelled_at,closedBy:sid(p.cancelled_by),createdAt:p.created_at,createdBy:sid(p.created_by),updatedAt:p.updated_at});
     by[r.id]=r});
-  ts.forEach(t=>{const r=by[sid(t.project_id)];if(!r||t.round!==r.round)return;r.tasks[t.task_no]={startedAt:t.started_at,startedBy:sid(t.started_by),doneAt:t.status==="done"?t.done_at:null,doneBy:t.status==="done"?sid(t.done_by):null}});
+  ts.forEach(t=>{const r=by[sid(t.project_id)];if(!r||t.round!==r.round)return;r.tasks[t.task_no]={startedAt:t.started_at,startedBy:sid(t.started_by),doneAt:t.status==="done"?t.done_at:null,doneBy:t.status==="done"?sid(t.done_by):null,skipped:!!t.skipped,skipReason:t.skip_reason||""}});
   gs.forEach(g=>{const r=by[sid(g.project_id)];if(!r||g.round!==r.round)return;r.gates[g.gate]={result:g.result,at:g.decided_at,by:sid(g.decided_by),reason:g.reason}});
   cs.forEach(c=>{const r=by[sid(c.project_id)];if(r)r.comments["c"+c.id]={id:sid(c.id),at:c.created_at,by:sid(c.created_by),role:c.author_dept,to:c.to_dept_code,task:c.task_no,text:c.body,mentions:(c.mention_user_ids||[]).map(sid),replyTo:sid(c.reply_to_comment_id)}});
   ns.forEach(n=>{const r=by[sid(n.project_id)];if(r)r.notices["n"+n.id]={at:n.created_at,by:sid(n.created_by),role:n.author_dept,to:n.to_dept_codes,text:n.body}});
@@ -971,6 +991,12 @@ async function confirmTask(r,n){collect();const tk=TK[n];if(!canAct(tk.d))return
   const pe=picError(r,tk.r);if(pe){if(el)el.textContent=pe;return}
   const res=await act("fn_save_task",{p_project_id:+r.id,p_task_no:n,p_fields:snakeFields(tk.r),p_confirm:true},`Đã xác nhận ô ${DN[n]}`);
   if(res.ok){clearDraft(tk.r)}else if(el)el.textContent=errMsg(res.error)}
+async function skipTrial(r){collect();const reason=($("#nt-reason")?.value||"").trim();S.noTrialReason=reason;const el=$("#err-6");
+  if(!reason){if(el)el.textContent="Nhập lý do / nguồn mẫu.";$("#nt-reason")?.focus();return}
+  if(!confirm("Xác nhận Không trial? Bước 5 và 6 sẽ được bỏ qua, Kinh doanh nhận thông báo bước 7."))return;
+  const res=await act("fn_skip_trial",{p_project_id:+r.id,p_reason:reason},"Đã chuyển thẳng sang bước 7 Gửi mẫu");
+  if(res.ok){S.noTrial=false;S.noTrialReason=""}else if(el)el.textContent=errMsg(res.error)}
+async function unskipTrial(r){if(!confirm("Bỏ “Không trial” và quay lại ô 6 Gửi yêu cầu trial?"))return;const res=await act("fn_unskip_trial",{p_project_id:+r.id},"Đã bỏ Không trial");const el=$("#err-6");if(!res.ok&&el)el.textContent=errMsg(res.error)}
 async function undoTask(r,n){await act("fn_undo_task",{p_project_id:+r.id,p_task_no:n},`Đã bỏ xác nhận ô ${DN[n]}`)}
 async function gate(r,key){const [g,res]=key.split(":");await act("fn_decide_gate",{p_project_id:+r.id,p_gate:g,p_result:res,p_reason:null},"Đã ghi nhận quyết định")}
 async function pendingToggle(r){collect();const reason=(val(r,"pendingReason")||"").trim();
@@ -1072,6 +1098,7 @@ document.addEventListener("click",e=>{if(e.target.closest("[data-act=theme]")){t
   if(d.reissue){reissue(d.reissue);return}if(d.approve){approve(d.approve);return}if(d.reject){reject(d.reject);return}if(d.chrole){changeRole(d.chrole);return}if(d.remove){removeMember(d.remove);return}
   const r=rows().find(x=>x.id===S.openId);
   if(d.toggle!==undefined&&r){collect();const i=+d.toggle;const cur=document.querySelector(`[data-toggle="${i}"]`).getAttribute("aria-expanded")==="true";S.expanded[i]=!cur;renderDrawer();return}
+  if(d.notrial&&r){S.noTrialReason=($("#nt-reason")?.value)||S.noTrialReason||"";collect();S.noTrial=!S.noTrial;renderDrawer();if(S.noTrial)setTimeout(()=>$("#nt-reason")?.focus(),0);return}if(d.notrialok&&r){skipTrial(r);return}if(d.unskip&&r){unskipTrial(r);return}
   if(d.confirm&&r){confirmTask(r,+d.confirm);return}if(d.undo&&r){undoTask(r,+d.undo);return}if(d.savetask&&r){saveTask(r,+d.savetask);return}
   if(d.gate&&r){if(d.gate==="feas:no"){collect();S.closeMode="feas";renderDrawer();setTimeout(()=>{const t=$("#close-reason");if(t){t.focus();t.scrollIntoView({block:"center"})}},0);return}gate(r,d.gate);return}
   const a=d.act;if(!a)return;
@@ -1285,7 +1312,7 @@ const GUIDE={
   ["Thông báo Teams",`<div class="gtbl"><table><thead><tr><th>Dải màu</th><th>Ý nghĩa</th></tr></thead><tbody><tr><td><span class="gdot b"></span>Lam</td><td>Đến lượt phòng bạn · Cần phân công PIC (trưởng phòng)</td></tr><tr><td><span class="gdot y"></span>Vàng</td><td>Thông báo: Kế hoạch đã chốt ngày có mẫu, LOT, line</td></tr><tr><td><span class="gdot r"></span>Đỏ</td><td>Dự án đã hủy</td></tr><tr><td><span class="gdot g"></span>Xanh lá</td><td>Dự án hoàn thành · Bạn được phân công</td></tr><tr><td><span class="gdot k"></span>💬 Xám</td><td>Trao đổi: bạn được nhắc tên hoặc có phản hồi (dòng nội dung tô nền xám)</td></tr></tbody></table></div><p>Bấm <b>Mở hồ sơ</b> trên card: app mở thẳng hồ sơ (đăng nhập trước nếu cần).</p>`],
   ["Trao đổi & ghi chú trong hồ sơ",`<ul><li>Mục <b>Trao đổi</b> ở cuối hồ sơ: nhập nội dung, chọn gửi phòng nào và ô liên quan. Dùng thay cho gọi điện – mọi nội dung đều được lưu.</li><li><b>Nhắc tên</b>: gõ <b>@</b> rồi chọn người từ gợi ý (tag được nhiều người). Người được nhắc nhận card Teams 💬; tin nhắc tên bạn được tô xanh và có nhãn “Nhắc bạn”.</li><li><b>Trả lời</b>: viết tin mới và @ lại người đã nhắc bạn – họ nhận card “Bạn có 01 phản hồi”, tin của bạn hiện “↩ phản hồi …”.</li><li>Ghi chú riêng của phòng (Iform của Kinh doanh, ghi chú R&D, ghi chú Kế hoạch): điền rồi bấm <b>Lưu</b>.</li></ul>`],
   ["Kinh doanh: thêm mẫu mới & nhập iForm",`<ol><li>Bấm <b>+ Thêm mẫu mới</b> ở sidebar.</li><li>Có phiếu iForm: xuất phiếu ra file Word (.docx), <b>kéo thả</b> vào khung “Nhập từ phiếu iForm” (hoặc bấm Chọn file).</li><li>Kiểm tra các ô <b>nền xanh, nhãn iForm</b>; chọn lại <b>Mục đích</b>; ghi thêm vào <b>Yêu cầu đặc biệt</b> nếu cần. Chi tiết phiếu được lưu trong khối “Chi tiết từ phiếu iForm”.</li><li>Bấm <b>Tạo hồ sơ – xác nhận bước 1</b>. R&D nhận thông báo.</li></ol><p><b>Khách hàng & mã dự án</b>: ô Đơn vị nhận mẫu gợi ý từ danh bạ khách hàng (gõ tên hoặc mã KH). Chọn khách có sẵn thì dự án được đánh số tiếp theo, ví dụ <b>KH0007.03</b> là dự án thứ 3 của khách KH0007; không có thì chọn “+ Tạo khách hàng mới”. Nếu app báo “Có thể trùng”, kiểm tra lại để tránh tạo trùng khách.</p><p class="small">Các việc khác của Kinh doanh: ô 5 gửi tài liệu tiền khả thi; ô 12–14 gửi mẫu, theo dõi, thu phản hồi; bước 9 quyết định Đạt / Không đạt, chốt thương mại và chuẩn bị tung SP.</p>`],
-  ["R&D",`<ul><li><b>Ô 3</b>: chốt spec, mã SP và chọn <b>PIC R&D</b> (nếu trưởng phòng chưa phân công). <b>Ô 4</b>: lập đánh giá tiền khả thi.</li><li><b>Bước 4</b>: quyết định Khả thi / Không khả thi (không khả thi phải ghi lý do, dự án bị hủy); ô 6 gửi yêu cầu trial.</li><li><b>Ô 9–11</b>: giám sát lấy mẫu, kiểm nghiệm – release TDS, bàn giao mẫu cho Kinh doanh. <b>Ô 15–16</b>: phân tích phản hồi, đề xuất spec cuối.</li></ul>`],
+  ["R&D",`<ul><li><b>Ô 3</b>: chốt spec, mã SP và chọn <b>PIC R&D</b> (nếu trưởng phòng chưa phân công). <b>Ô 4</b>: lập đánh giá tiền khả thi.</li><li><b>Bước 4</b>: quyết định Khả thi / Không khả thi (không khả thi phải ghi lý do, dự án bị hủy); ô 6 gửi yêu cầu trial. Không cần trial (dùng mẫu có sẵn): bấm <b>Không trial</b> ở ô 6, ghi lý do / nguồn mẫu – bước 5 và 6 được bỏ qua, Kinh doanh nhận thông báo bước 7. Bấm nhầm thì <b>Bỏ “Không trial”</b> (khi bước 7 chưa có ô nào xác nhận).</li><li><b>Ô 9–11</b>: giám sát lấy mẫu, kiểm nghiệm – release TDS, bàn giao mẫu cho Kinh doanh. <b>Ô 15–16</b>: phân tích phản hồi, đề xuất spec cuối.</li></ul>`],
   ["Kế hoạch",`<ul><li><b>Ô 7</b>: chọn <b>PIC Kế hoạch</b>, line, ngày trial, ngày dự kiến có mẫu, LOT. Xác nhận xong, R&D và Kinh doanh tự nhận card thông báo (dải vàng).</li><li><b>Ô 8</b>: follow chạy trial, ghi ngày chạy thực tế.</li><li>Trial bị hoãn: bấm <b>Báo pending</b> kèm lý do; khi chạy lại bấm Bỏ pending.</li></ul>`],
   ["Câu hỏi thường gặp",`<ul><li><b>Không thấy hồ sơ trong tab Công việc?</b> Hồ sơ chưa đến lượt phòng bạn – tìm ở Danh sách tổng hợp.</li><li><b>Không nhận được Teams?</b> Kiểm tra hồ sơ đã chọn PIC đúng tài khoản (có ✓ email); nếu vẫn không có, báo Owner kiểm tra cấu hình.</li><li><b>App hiện thông báo lạ sau khi cập nhật?</b> Bấm Ctrl+F5 hoặc mở bằng cửa sổ ẩn danh.</li></ul>`]]};
 function gSec(t,body,tag,open){const h=typeof body==="function"?body():body;return `<details class="gsec" ${open?"open":""}><summary><span>${esc(t)}</span>${tag?`<span class="gtag ${tag==="Chung"?"":"x"}">${esc(tag)}</span>`:""}</summary><div class="gbody">${h}</div></details>`}

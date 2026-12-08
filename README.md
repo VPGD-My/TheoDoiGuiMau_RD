@@ -18,6 +18,16 @@ supabase/migrations/005_pic_email_iform.sql   PIC lấy email làm căn cứ + l
 supabase/migrations/005_pic_email_iform_rollback.sql
 supabase/migrations/006_dept_head_assign.sql  Trưởng phòng & phân công PIC
 supabase/migrations/006_dept_head_assign_rollback.sql
+supabase/migrations/007_comment_mentions.sql  Tag @ trong trao đổi + card Teams
+supabase/migrations/007_comment_mentions_rollback.sql
+supabase/migrations/008_access_log.sql        Ghi lượt truy cập + thống kê cho Owner
+supabase/migrations/008_access_log_rollback.sql
+supabase/migrations/009_customers_project_code.sql  Danh bạ khách hàng + mã dự án
+supabase/migrations/009_customers_project_code_rollback.sql
+supabase/migrations/010_rename_app.sql        Đổi tên app trên card Teams
+supabase/migrations/010_rename_app_rollback.sql
+supabase/migrations/011_no_trial.sql          Nút "Không trial": bước 4 → thẳng bước 7
+supabase/migrations/011_no_trial_rollback.sql
 .github/workflows/backup.yml            Backup hằng tuần (mã hóa, giữ 90 ngày)
 ```
 
@@ -124,3 +134,9 @@ Lưu ý: chỉ schema `public` được sao lưu (dữ liệu app). Cấu hình 
 - Trưởng phòng (hoặc Owner) mở hồ sơ, dùng khung "Chưa phân công PIC …" để chọn người; có thể "Đổi PIC" về sau.
 - Người được chọn làm PIC (qua phân công hoặc ô 3 / ô 7) nhận card "Bạn được phân công". Tự chọn chính mình thì không gửi.
 - Thứ tự chọn người nhận Teams của một phòng: email PIC → tên PIC (hồ sơ cũ) → trưởng phòng → cả phòng.
+
+## Không trial – từ bản 011
+
+- Ở bước 4, sau khi quyết định Khả thi, R&D có nút **Không trial** cạnh "Xác nhận xong ô 6"; bắt buộc ghi lý do / nguồn mẫu.
+- Ô 6–11 được ghi là "xong · bỏ qua" (`project_tasks.skipped`), bước 5 và 6 hiện gạch sọc "Bỏ qua"; dự án sang bước 7, Kinh doanh nhận card Teams đến lượt, Kế hoạch không nhận gì.
+- **Bỏ "Không trial"** (R&D) quay lại ô 6, chỉ được khi bước 7 chưa có ô nào xác nhận.
