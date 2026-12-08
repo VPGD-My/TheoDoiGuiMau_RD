@@ -589,6 +589,16 @@ tr.mrow[hidden]{display:none}
 .task.skipped{opacity:.85}.num.skip{background:var(--surface-alt);color:var(--muted)}
 .mx td.c.skip{background:repeating-linear-gradient(45deg,var(--surface-alt),var(--surface-alt) 4px,transparent 4px,transparent 8px);color:var(--muted);font-weight:700}
 li.skip>.dot{background:var(--surface-alt)!important;color:var(--muted)!important}.st.skip{background:#FFF2CC;color:#8A5A00}
+
+/* ===== Phân công ngay trong ô PIC ===== */
+.pcell .pin{display:flex;flex-direction:column;gap:5px;margin-top:4px}
+.pcell .pin input[type=text]{width:100%;box-sizing:border-box;padding:6px 9px;font-size:13px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text)}
+.pcell .pin .picmeta{margin-top:0}.pcell .pbtns{display:flex;gap:6px}.pcell .pbtns .btn{padding:3px 12px;font-size:12px}
+.pcell .pin .err:empty{display:none}
+button.pcell.edit{font:inherit;color:inherit;text-align:left;width:100%;display:flex;flex-direction:column;align-items:stretch}
+.pcell.edit{cursor:pointer;transition:border-color .12s,box-shadow .12s}
+.pcell.edit:hover,.pcell.edit:focus-visible{border-color:var(--green);box-shadow:0 0 0 1px var(--green);outline:none}
+.pcell.editing{border-color:var(--green)}
 </style>
 </head>
 <body>
@@ -1112,7 +1122,7 @@ document.addEventListener("click",e=>{if(e.target.closest("[data-act=theme]")){t
   if(a==="addManual"){addManual();return}
   if(!r)return;
   if(a==="sendMail"){sendNotify(r,"mail");return}if(a==="sendTeams"){sendNotify(r,"teams");return}if(a==="closeNotify"){S.notify=null;renderDrawer();return}if(a==="notify"){openNotify(r,false);return}
-  if(a==="assignPic"){assignPic(r,t.dataset.d);return}if(a==="asgToggle"){collect();S.asgOpen=S.asgOpen===t.dataset.d?null:t.dataset.d;renderDrawer();return}
+  if(a==="assignPic"){assignPic(r,t.dataset.d);return}if(a==="asgToggle"){collect();const dd=t.dataset.d;if(S.asgOpen===dd){delete S.draft["asg"+dd];delete S.draft["asg"+dd+"Email"];S.asgOpen=null}else S.asgOpen=dd;renderDrawer();if(S.asgOpen)setTimeout(()=>document.getElementById("f-asg"+dd)?.focus(),0);return}
   if(a==="doClose"){doClose(r);return}if(a==="cancelClose"){collect();S.closeMode=null;renderDrawer();return}
   if(a==="pending")pendingToggle(r);else if(a==="saveExtra")saveExtra(r);else if(a==="comment")addComment(r);else adminAct(r,a)});
 document.addEventListener("input",e=>{const id=e.target.id;
@@ -1258,24 +1268,23 @@ document.addEventListener("drop",e=>{const z=e.target.closest&&e.target.closest(
 const PIC_KEY={KD:"salePic",RD:"rdPic",KH:"planPic"};
 function myHead(d){const m=S.members[S.uid];return !!(m&&m.isHead&&m.dept===d)}
 function canAssign(d){return S.isAdmin||myHead(d)}
-function assignBox(r,d){const k=PIC_KEY[d],em=r[k+"Email"]||"",mb=memberByEmail(em),ak="asg"+d;
-  return `<div class="asgbox"><div class="asgt">${mb?"Đổi PIC "+esc(DEPT[d]):"Phân công PIC "+esc(DEPT[d])}</div>
-    <div class="asgr"><div style="flex:1;min-width:0"><input id="f-${ak}" data-k="${ak}" data-pic="${d}" type="text" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="picpop" aria-label="Chọn PIC ${esc(DEPT[d])}" placeholder="Gõ tên hoặc email nhân viên ${esc(DEPT[d])}" value="${esc(S.draft[ak]!==undefined?S.draft[ak]:"")}"><input type="hidden" id="f-${ak}Email" data-k="${ak}Email" value="${esc(S.draft[ak+"Email"]||"")}"><div class="picmeta" id="pm-${ak}"></div></div>
-    <button class="btn primary sm" data-act="assignPic" data-d="${d}">Phân công</button><button class="btn sm" data-act="asgToggle" data-d="${d}">Hủy</button></div>
-    <div class="small">Người được chọn nhận card Teams “Bạn được phân công”. ${d==="RD"?"Có thể phân công trước khi làm ô 3; ":d==="KH"?"Có thể phân công trước khi làm ô 7; ":""}nhân viên trong phòng vẫn tự chọn PIC ở ô công việc như cũ.</div>
-    <div class="err" id="asg-err"></div></div>`}
+/* Ô gõ chọn PIC nằm gọn trong ô của phòng */
+function asgInput(d,btn){const ak="asg"+d;
+  return `<div class="pin"><input id="f-${ak}" data-k="${ak}" data-pic="${d}" type="text" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="picpop" aria-label="Chọn PIC ${esc(DEPT[d])}" placeholder="Gõ tên hoặc email nhân viên ${esc(DEPT[d])}" value="${esc(S.draft[ak]!==undefined?S.draft[ak]:"")}"><input type="hidden" id="f-${ak}Email" data-k="${ak}Email" value="${esc(S.draft[ak+"Email"]||"")}"><div class="picmeta" id="pm-${ak}"></div>
+    <div class="pbtns">${btn}</div><div class="err" id="asg-err-${d}"></div></div>`}
 /* Dải PIC: mỗi phòng đã tới lượt một ô; phòng chưa tới thì chưa hiện */
 function assignHTML(r){if(!r)return "";const cb=curBlock(r),active=r.status==="active";
   const last=r.status==="launched"?NB-1:Math.min(cb,NB-1);const reached=new Set(B.slice(0,last+1).map(b=>b.d));
   const cur=active&&cb<NB?B[cb].d:null;const ds=["KD","RD","KH"].filter(d=>reached.has(d));if(!ds.length)return "";
   const cells=ds.map(d=>{const k=PIC_KEY[d],em=r[k+"Email"]||"",mb=memberByEmail(em),nm=mb?mb.displayName:(r[k]||"");
-    const can=active&&(S.isAdmin||myHead(d));const btn=can?`<button class="btn sm" data-act="asgToggle" data-d="${d}">${nm?"Đổi PIC":"Phân công"}</button>`:"";
-    const tag=d===cur?'<span class="pcur">Đang đến lượt</span>':"";
-    if(!nm)return `<div class="pcell miss"><div class="pd"><span>PIC ${esc(DEPT[d])}</span>${tag}</div><div class="pn">Chưa phân công</div>${btn?`<div class="pb">${btn}</div>`:""}</div>`;
-    return `<div class="pcell ${d===cur?"cur":""}"><div class="pd"><span>PIC ${esc(DEPT[d])}</span>${tag}</div><div class="pn">${esc(nm)}</div><div class="pe">${mb?esc(mb.email):"Chưa gắn tài khoản"}</div>${btn?`<div class="pb">${btn}</div>`:""}</div>`}).join("");
-  const open=S.asgOpen&&ds.includes(S.asgOpen)&&active&&(S.isAdmin||myHead(S.asgOpen));
-  return `<div class="pstrip" style="grid-template-columns:repeat(${ds.length},minmax(0,1fr))">${cells}</div>${open?assignBox(r,S.asgOpen):""}`}
-async function assignPic(r,d){collect();const ak="asg"+d,em=String(S.draft[ak+"Email"]||"").trim(),el=$("#asg-err");
+    const can=active&&(S.isAdmin||myHead(d));const tag=d===cur?'<span class="pcur">Đang đến lượt</span>':"";const hd=`<div class="pd"><span>PIC ${esc(DEPT[d])}</span>${tag}</div>`;
+    if(!nm)return `<div class="pcell miss">${hd}${can?asgInput(d,`<button class="btn primary sm" data-act="assignPic" data-d="${d}">Phân công</button>`):`<div class="pn">Chưa phân công</div>`}</div>`;
+    if(can&&S.asgOpen===d)return `<div class="pcell editing ${d===cur?"cur":""}">${hd}${asgInput(d,`<button class="btn primary sm" data-act="assignPic" data-d="${d}">Lưu</button><button class="btn sm" data-act="asgToggle" data-d="${d}">Hủy</button>`)}</div>`;
+    const info=`${hd}<div class="pn">${esc(nm)}</div><div class="pe">${mb?esc(mb.email):"Chưa gắn tài khoản"}</div>`;
+    return can?`<button type="button" class="pcell edit ${d===cur?"cur":""}" data-act="asgToggle" data-d="${d}" title="Bấm để đổi PIC ${esc(DEPT[d])}" aria-label="PIC ${esc(DEPT[d])}: ${esc(nm)} – bấm để đổi">${info}</button>`:`<div class="pcell ${d===cur?"cur":""}">${info}</div>`}).join("");
+  return `<div class="pstrip" style="grid-template-columns:repeat(${ds.length},minmax(0,1fr))">${cells}</div>`}
+
+async function assignPic(r,d){collect();const ak="asg"+d,em=String(S.draft[ak+"Email"]||"").trim(),el=$("#asg-err-"+d);
   if(!em){if(el)el.textContent="Chọn một người trong danh sách gợi ý.";document.getElementById("f-"+ak)?.focus();return}
   const res=await act("fn_assign_pic",{p_project_id:+r.id,p_dept:d,p_email:em},"Đã phân công PIC "+DEPT[d]);
   if(res.ok){delete S.draft[ak];delete S.draft[ak+"Email"];S.asgOpen=null;if(S.openId===r.id)renderDrawer()}else if(el)el.textContent=errMsg(res.error)}
@@ -1288,14 +1297,14 @@ const GROLE={user:"Người dùng",head:"Trưởng phòng",owner:"Owner"};
 function myRole(){return S.isAdmin?"owner":(S.members[S.uid]&&S.members[S.uid].isHead)?"head":"user"}
 const GQUICK={
  user:[["Việc của tôi","Tab Công việc: hồ sơ đang đến lượt phòng bạn"],["Chọn PIC","Gõ tên / email, chọn từ gợi ý"],["Card Teams","Bấm “Mở hồ sơ” để vào thẳng hồ sơ"]],
- head:[["🔔 Cần phân công","Chip cam trong bảng · nhóm viền cam bên phải"],["Phân công PIC","Dải PIC đầu hồ sơ → nút Phân công"],["Đổi PIC","Bấm Đổi PIC trên ô của phòng"]],
+ head:[["🔔 Cần phân công","Chip cam trong bảng · nhóm viền cam bên phải"],["Phân công PIC","Gõ tên ngay trong ô vàng ở dải PIC"],["Đổi PIC","Bấm vào ô PIC của phòng để đổi"]],
  owner:[["Quản trị người dùng","Thêm, duyệt, cấp mã, bật trưởng phòng"],["Thao tác với vai trò","Làm thay / kiểm thử phòng khác"],["Cấu hình Teams","Bảng app_settings trong Supabase"]]};
 const GSTEPS=()=>`<div class="gtbl"><table><thead><tr><th>Bước</th><th>Phòng</th><th>Nội dung</th><th>Ô</th></tr></thead><tbody>${B.map((b,i)=>`<tr><td>${i+1}</td><td>${pill(b.d)}</td><td>${esc(b.n)}${b.g?` <span class="small">· quyết định ${esc(GATE[b.g].q.toLowerCase())}</span>`:""}</td><td>${b.t.map(n=>DN[n]).join(", ")}</td></tr>`).join("")}</tbody></table></div>`;
 const GUIDE={
  head:[
   ["Nhận card “Cần phân công PIC”",`<ul><li>Khi dự án đến lượt phòng bạn mà hồ sơ <b>chưa có PIC</b> của phòng, card Teams (dải lam) chỉ gửi cho trưởng phòng thay vì cả phòng.</li><li>Phòng có nhiều trưởng phòng thì tất cả cùng nhận; một người phân công là đủ.</li><li>Bấm <b>“Mở hồ sơ để phân công”</b> trên card để vào thẳng hồ sơ.</li></ul>`],
-  ["Phân công PIC",`<ol><li>Hồ sơ cần phân công có <b>chip cam 🔔 “Cần phân công”</b> trong bảng tiến độ, và nằm trong nhóm <b>“🔔 Cần phân công”</b> (thẻ viền cam) ở đầu cột bên phải.</li><li>Bấm thẻ đó (hoặc mở hồ sơ). Ở đầu hồ sơ có <b>dải PIC</b> – mỗi phòng đã tới lượt một ô; ô phòng chưa có PIC tô <b>vàng</b>, ghi “Chưa phân công”.</li><li>Bấm <b>Phân công</b> trên ô đó (nút chỉ hiện với trưởng phòng của phòng và Owner) – khung chọn người mở ngay bên dưới. Mở từ thẻ cam thì khung đã bật sẵn.</li><li>Gõ tên hoặc email nhân viên trong phòng, chọn từ gợi ý (có dòng ✓ email), bấm <b>Phân công</b>. Người được chọn nhận card Teams “Bạn được phân công” (dải xanh lá); chuông tự mất.</li></ol><p class="small">Có thể phân công ngay khi phòng vừa tới lượt, trước khi làm ô 3 (R&D) hoặc ô 7 (Kế hoạch).</p>`],
-  ["Đổi PIC & lưu ý",`<ul><li>Ô đã có PIC hiện tên và email – bấm <b>Đổi PIC</b> ngay trên ô đó để chọn người khác.</li><li>Chỉ phân công được người <b>cùng phòng</b> với bạn.</li><li>Nhân viên vẫn tự chọn PIC ở ô 3 (R&D) / ô 7 (Kế hoạch) như bình thường; nếu họ chọn người khác, người đó cũng nhận card “Bạn được phân công”.</li><li>Tự chọn chính mình thì không có card (vì bạn đã biết việc).</li></ul>`]],
+  ["Phân công PIC",`<ol><li>Hồ sơ cần phân công có <b>chip cam 🔔 “Cần phân công”</b> trong bảng tiến độ, và nằm trong nhóm <b>“🔔 Cần phân công”</b> (thẻ viền cam) ở đầu cột bên phải.</li><li>Bấm thẻ đó (hoặc mở hồ sơ). Ở đầu hồ sơ có <b>dải PIC</b> – mỗi phòng đã tới lượt một ô; ô phòng chưa có PIC tô <b>vàng</b>, ghi “Chưa phân công”.</li><li>Ngay trong ô vàng có ô gõ (chỉ trưởng phòng của phòng và Owner thấy): gõ tên hoặc email nhân viên trong phòng, chọn từ gợi ý (có dòng ✓ email), bấm <b>Phân công</b>. Người được chọn nhận card Teams “Bạn được phân công” (dải xanh lá); chuông tự mất.</li></ol><p class="small">Có thể phân công ngay khi phòng vừa tới lượt, trước khi làm ô 3 (R&D) hoặc ô 7 (Kế hoạch).</p>`],
+  ["Đổi PIC & lưu ý",`<ul><li>Ô đã có PIC hiện tên và email. Muốn đổi: <b>bấm vào ô</b> (rê chuột thấy viền xanh), ô chuyển thành ô gõ – chọn người mới, bấm <b>Lưu</b> (hoặc <b>Hủy</b>).</li><li>Chỉ phân công được người <b>cùng phòng</b> với bạn.</li><li>Nhân viên vẫn tự chọn PIC ở ô 3 (R&D) / ô 7 (Kế hoạch) như bình thường; nếu họ chọn người khác, người đó cũng nhận card “Bạn được phân công”.</li><li>Tự chọn chính mình thì không có card (vì bạn đã biết việc).</li></ul>`]],
  owner:[
   ["Quản trị người dùng",`<ul><li><b>Thêm người dùng</b>: nhập email, tên hiển thị, họ tên, phòng ban, quyền → app tạo <b>mã kích hoạt</b>; gửi mã cho người đó để họ đặt mật khẩu.</li><li><b>Duyệt / từ chối đăng ký</b>: người tự đăng ký hiện ở đầu tab, chọn phòng và quyền rồi duyệt.</li><li><b>Sửa</b> tên, họ tên, email, phòng ban, quyền → bấm <b>Lưu</b> trên dòng đó. Nên điền đủ họ tên để tìm PIC dễ hơn.</li><li><b>Cấp mã mới</b> khi nhân sự quên mật khẩu hoặc mã cũ hết hạn. <b>Gỡ quyền</b> khi nhân sự nghỉ (dữ liệu cũ vẫn giữ).</li><li><b>Trưởng phòng</b>: bật công tắc ở cột Trưởng phòng. Mỗi phòng có thể nhiều người; đổi phòng ban thì tự bỏ đánh dấu.</li></ul>`],
   ["Thống kê truy cập",`<ul><li>Quản trị người dùng → tab con <b>Thống kê truy cập</b> (chỉ Owner thấy).</li><li>Mỗi lần mở app là một lượt; mở lại trong 30 phút không tính thêm. Số liệu bắt đầu từ ngày cập nhật bản có thống kê.</li><li>Có: số người vào hôm nay / 7 / 30 ngày, lượt theo ngày–tuần–tháng–năm, lịch truy cập 12 tháng (kiểu GitHub), theo giờ, theo thứ, theo ngày trong tháng, theo phòng ban và từng người.</li><li>Lọc <b>Lâu không vào</b> để thấy ai quá 14 ngày chưa mở app (kể cả tài khoản chưa kích hoạt).</li></ul>`],
@@ -1475,7 +1484,8 @@ document.addEventListener("click",async e=>{const t=e.target.closest&&e.target.c
     const res=await act("fn_merge_customers",{p_keep:+k,p_drop:+id},"Đã gộp khách hàng");if(res.ok)S.custOpen=k;renderTab()}},true);
 
 /* Bấm thẻ "Cần phân công" → mở hồ sơ với khung phân công bật sẵn */
-document.addEventListener("click",e=>{const c=e.target.closest&&e.target.closest(".card[data-asg]");if(c)S.asgOpen=c.dataset.asg},true);
+document.addEventListener("click",e=>{const c=e.target.closest&&e.target.closest(".card[data-asg]");if(c){const dd=c.dataset.asg;setTimeout(()=>document.getElementById("f-asg"+dd)?.focus(),250)}},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&e.target.id&&e.target.id.startsWith("f-asg")&&S.asgOpen&&!(document.getElementById("picpop")&&!document.getElementById("picpop").hidden)){const b=e.target.closest(".pcell")?.querySelector('[data-act="asgToggle"]');if(b)b.click()}});
 
 /* Lọc bảng Người dùng ngay trên hàng tiêu đề (không vẽ lại bảng để giữ nội dung đang sửa) */
 S.mf=S.mf||{};
