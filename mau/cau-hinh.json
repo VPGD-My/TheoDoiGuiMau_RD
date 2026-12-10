@@ -1,0 +1,96 @@
+{
+  "ten_app": "Tạo hợp đồng và phụ lục theo mẫu",
+  "cong_ty": "Duy Tân Recycling",
+  "phien_ban": "2.2",
+  "file_excel_mau": "Mau_Data_HoSo_NCC.xlsx",
+  "chu_khi_thieu": "…………",
+  "logo_khi_ten_ben_a_chua": "DUY TÂN",
+  "mac_dinh": {
+    "tam_ung_phan_tram": 80,
+    "hieu_luc_den_ngay_thang": "31/12"
+  },
+  "hop_dong": {
+    "chai": {
+      "DN": {
+        "ten": "HĐNT mua chai – Doanh nghiệp",
+        "file": "HDNT_Chai_DN.docx",
+        "ten_hang": "Chai nhựa PET, HDPE đã qua sử dụng"
+      },
+      "HKD": {
+        "ten": "HĐNT mua chai – Hộ kinh doanh",
+        "file": "HDNT_Chai_HKD.docx",
+        "ten_hang": "Chai nhựa, bao bì nhựa PET đã qua sử dụng"
+      }
+    },
+    "vay": {
+      "DN": {
+        "ten": "HĐNT mua vảy – Doanh nghiệp",
+        "file": "HDNT_Vay_DN.docx"
+      },
+      "HKD": {
+        "ten": "HĐNT mua vảy – Hộ kinh doanh",
+        "file": "HDNT_Vay_HKD.docx",
+        "tam_ung": true
+      }
+    }
+  },
+  "mat_hang": [
+    {
+      "ten": "Chai PET B0",
+      "nhom": "chai",
+      "so_pl": "01",
+      "phu_luc": {
+        "ten": "Tiêu chuẩn chai PET B0",
+        "file": "PL_ChaiPET_B0.docx"
+      }
+    },
+    {
+      "ten": "Chai PET B1",
+      "nhom": "chai",
+      "so_pl": "01",
+      "phu_luc": {
+        "ten": "Tiêu chuẩn chai PET B1",
+        "file": "PL_ChaiPET_B1.docx"
+      }
+    },
+    {
+      "ten": "Vảy PET",
+      "nhom": "vay",
+      "so_pl": "01",
+      "ten_hang": [
+        "Vảy nhựa",
+        "PET"
+      ],
+      "phu_luc": {
+        "ten": "Tiêu chuẩn vảy PET",
+        "file": "PL_VayPET.docx"
+      }
+    },
+    {
+      "ten": "Vảy HD thổi",
+      "nhom": "vay",
+      "so_pl": "02",
+      "ten_hang": [
+        "Mảnh nhựa",
+        "HDPE"
+      ],
+      "phu_luc": {
+        "ten": "Tiêu chuẩn vảy HD thổi",
+        "file": "PL_VayHDThoi.docx"
+      }
+    },
+    {
+      "ten": "Vảy PP",
+      "nhom": "vay",
+      "so_pl": "03",
+      "ten_hang": [
+        "Mảnh nhựa",
+        "PP"
+      ],
+      "phu_luc": {
+        "ten": "Tiêu chuẩn vảy PP",
+        "file": "PL_VayPP.docx"
+      }
+    }
+  ]
+}

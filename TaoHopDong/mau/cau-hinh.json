@@ -1,0 +1,24 @@
+{
+  "ten_app": "Tạo hợp đồng và phụ lục theo mẫu",
+  "cong_ty": "Duy Tân Recycling",
+  "phien_ban": "1.0",
+  "file_excel_mau": "Mau_Data_HoSo_NCC.xlsx",
+  "chu_khi_thieu": "…………",
+  "mac_dinh": {
+    "so_phu_luc": "01",
+    "tam_ung_phan_tram": 80,
+    "hieu_luc_den_ngay_thang": "31/12"
+  },
+  "hop_dong": {
+    "chai": { "ten": "Hợp đồng nguyên tắc mua chai", "file": "HDNT_MuaChai.docx" },
+    "vay":  { "ten": "Hợp đồng nguyên tắc mua vảy", "file": "HDNT_MuaVay.docx" }
+  },
+  "mat_hang": [
+    { "ten": "Chai PET",    "nhom": "chai", "ten_hang": "Chai nhựa bao bì nhựa PET đã qua sử dụng",
+      "phu_luc": { "ten": "Tiêu chuẩn chai PET", "file": "PL01_ChaiPET.docx" } },
+    { "ten": "Vảy PET",     "nhom": "vay",  "ten_hang": "Vảy nhựa PET",
+      "phu_luc": { "ten": "Tiêu chuẩn vảy PET", "file": "PL01_VayPET.docx" } },
+    { "ten": "Vảy HD thổi", "nhom": "vay",  "ten_hang": "Mảnh nhựa HDPE, PP",
+      "phu_luc": { "ten": "Tiêu chuẩn vảy HD thổi", "file": "PL01_VayHDThoi.docx" } }
+  ]
+}
