@@ -1,115 +1,142 @@
-# Tạo hợp đồng và phụ lục theo mẫu – Duy Tân Recycling
+# Theo dõi gửi mẫu – DTRG
 
-Công cụ chuyển đổi: đọc file Excel thông tin nhà cung cấp → điền vào mẫu Word → tải hợp đồng và phụ lục về máy.
-
-- **Xử lý hoàn toàn trên trình duyệt của người dùng.** File Excel và văn bản không được gửi lên máy chủ nào, không lưu lại, không có database, không có đăng nhập.
-- Trang chặn mọi kết nối mạng ra ngoài (Content-Security-Policy `connect-src 'none'`), nên dữ liệu không thể bị gửi đi kể cả khi có lỗi.
-- Toàn bộ app (mẫu Word, file Excel mẫu, font, thư viện) nằm trong **một file `dist/index.html`**.
-
-## 1. Dùng ngay
-
-- Nhấp đúp `dist/index.html` để mở bằng Chrome / Edge / Firefox / Safari bản mới. Không cần Internet, không cần cài gì.
-- Hoặc mở link GitHub Pages sau khi đưa lên (mục 3) – dùng được ở bất kỳ đâu có Internet.
-
-Các bước trên app:
-1. **Chọn file Excel** (lần đầu: bấm *Tải file Excel mẫu*, nhập dữ liệu, lưu lại).
-2. **Chọn công ty (Bên A) và người ký** – người ký có giấy ủy quyền hết hạn hoặc thiếu số/ngày ủy quyền không chọn được.
-3. **Chọn nhà cung cấp** – cột *Dữ liệu* báo Đủ / Thiếu; ô tìm kiếm theo mã, tên, MST, chủ hộ.
-4. **Hợp đồng và phụ lục** – app tự chọn 1 trong 4 mẫu hợp đồng theo *Chai/Vảy* và loại NCC (Doanh nghiệp/Hộ kinh doanh), tick sẵn phụ lục theo cột Mặt hàng; nhập **số hợp đồng** (lấy từ hệ thống QLHĐ), ngày ký, hiệu lực, **thời hạn thanh toán (ngày)** (theo cột *Thời hạn thanh toán* của từng NCC, sửa được), tên hàng (tự điền, sửa được), % tạm ứng (chỉ HĐ mua vảy – hộ kinh doanh), kiểm tra số từng phụ lục rồi tick xác nhận.
-5. **Tạo hồ sơ** – 1 văn bản tải về `.docx`, từ 2 văn bản trở lên tải về `.zip`. Nếu còn trường trống, app liệt kê và hỏi trước khi tải; chỗ trống trong văn bản là `…………`.
-
-## 2. File Excel dữ liệu (`mau/Mau_Data_HoSo_NCC.xlsx`)
-
-| Sheet | Nội dung |
-|---|---|
-| HuongDan | Hướng dẫn nhập |
-| CongTy | Công ty nhà mình (Bên A): ĐKDN (lần đầu, lần thay đổi), địa chỉ, MST, kho nhận hàng, hotline, email báo cáo |
-| NguoiKy | Người ký của từng công ty: đại diện theo pháp luật hoặc được ủy quyền (số, ngày, hiệu lực, phạm vi giấy ủy quyền) |
-| NCC | Mỗi dòng 1 nhà cung cấp. Loại NCC *Doanh nghiệp* / *Hộ kinh doanh* quyết định khối thông tin Bên B trong hợp đồng |
-
-Quy ước: **dòng 1** tên cột, **dòng 2 mã trường (không sửa)**, dữ liệu từ **dòng 3**. Ngày nhập `dd/mm/yyyy`.
-Cột *Mặt hàng* nhận: `Chai PET B0`, `Chai PET B1`, `Vảy PET`, `Vảy HD thổi`, `Vảy PP` – nhiều mặt hàng thì cách nhau dấu phẩy (mỗi mặt hàng = 1 phụ lục tiêu chuẩn).
-
-## 3. Đưa lên GitHub Pages (link dùng ở mọi nơi)
-
-1. Tạo repository trên GitHub, đưa toàn bộ thư mục này lên nhánh `main` (GitHub Desktop: *Add local repository* → *Publish repository*).
-2. Vào **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-3. Mỗi lần push, GitHub tự chạy `node build.mjs` và cập nhật link dạng `https://<tên-tài-khoản>.github.io/<tên-repo>/` (xem ở tab **Actions** hoặc **Settings → Pages**).
-
-Lưu ý:
-- GitHub Pages cho repository **riêng tư (private)** cần gói GitHub trả phí; với gói miễn phí, repository phải để công khai. Mẫu hợp đồng không chứa dữ liệu NCC, nhưng nếu không muốn công khai mẫu, có thể dùng **Cloudflare Pages** (kết nối repository private, Build command: `node build.mjs`, Output directory: `dist`).
-- `.gitignore` đã chặn mọi file `.xlsx` trừ file mẫu, để không lỡ đưa dữ liệu NCC thật lên.
-- Link công khai: ai có link cũng mở được trang (dữ liệu vẫn chỉ nằm trên máy người dùng). Khi cần giới hạn người truy cập, thêm lớp chặn ở tầng hosting (ví dụ Cloudflare Access), không cần sửa app.
-
-## 4. Cập nhật mẫu hợp đồng / phụ lục
-
-Mẫu nằm trong thư mục `mau/`:
-
-| File | Văn bản |
-|---|---|
-| `HDNT_Chai_DN.docx` | Hợp đồng nguyên tắc mua chai – NCC là doanh nghiệp |
-| `HDNT_Chai_HKD.docx` | Hợp đồng nguyên tắc mua chai – NCC là hộ kinh doanh |
-| `HDNT_Vay_DN.docx` | Hợp đồng nguyên tắc mua vảy – NCC là doanh nghiệp |
-| `HDNT_Vay_HKD.docx` | Hợp đồng nguyên tắc mua vảy – NCC là hộ kinh doanh (có điều khoản tạm ứng) |
-| `PL_ChaiPET_B0.docx` | Phụ lục 01 – Tiêu chuẩn chai PET B0 |
-| `PL_ChaiPET_B1.docx` | Phụ lục 01 – Tiêu chuẩn chai PET B1 |
-| `PL_VayPET.docx` | Phụ lục 01 – Tiêu chuẩn vảy PET |
-| `PL_VayHDThoi.docx` | Phụ lục 02 – Tiêu chuẩn vảy HD thổi |
-| `PL_VayPP.docx` | Phụ lục 03 – Tiêu chuẩn vảy PP |
-
-Các mẫu dựng từ bộ mẫu chính thức của pháp chế (12/2026): đã bỏ comment, tô vàng, chấp nhận các thay đổi đang theo dõi.
-
-- **Logo:** phụ lục dùng logo chuẩn DUYTAN Recycling 2024, đúng tỉ lệ gốc (chỉ phóng to/thu nhỏ đều, không kéo giãn). Logo chỉ hiện khi tên công ty Bên A có chữ `DUY TÂN` (sửa ở `logo_khi_ten_ben_a_chua` trong `mau/cau-hinh.json`).
-- **Khối ký tên:** bảng 2 cột căn giữa, không viền, không bị tách trang; tên người ký in hoa.
-
-Sửa câu chữ trực tiếp trong Word, **giữ nguyên các trường `{{...}}`**, lưu đè, rồi push lên GitHub (hoặc chạy `node build.mjs` để tạo lại `dist/index.html`).
-
-**Thêm mặt hàng mới:** chép file phụ lục vào `mau/`, thêm 1 dòng vào `mat_hang` trong `mau/cau-hinh.json` (tên, nhóm `chai`/`vay`, số phụ lục mặc định `so_pl`, tên hàng `ten_hang` cho mẫu vảy, file phụ lục), và thêm tên mặt hàng vào danh sách chọn của cột *Mặt hàng* trong file Excel mẫu.
-
-### Cú pháp trường trong mẫu
-
-| Viết trong Word | Kết quả |
-|---|---|
-| `{{MST_B}}` | Giá trị cột có mã `MST_B` |
-| `{{HO_TEN:UPPER}}` | In hoa |
-| `{{NGAY_KY:dd}}` / `{{NGAY_KY:MM}}` / `{{NGAY_KY:yyyy}}` / `{{NGAY_KY:dd/MM/yyyy}}` | Ngày, tháng, năm |
-| `{{?MA}}` đặt trong một đoạn | Nếu `MA` trống thì **xóa cả đoạn** |
-
-Mọi mã cột trong Excel (dòng 2) đều dùng được. Các trường app tự tính:
-
-| Trường | Ý nghĩa |
-|---|---|
-| `SO_HD`, `NGAY_KY`, `HIEU_LUC_DEN`, `TAM_UNG`, `SO_PL` | Nhập trên app |
-| `THOI_HAN_TT` | Ô *Thanh toán (ngày)* trên app, in 2 chữ số (05, 03…): lấy cột *Thời hạn thanh toán* của NCC (bắt buộc), trống thì nhập trên app – không có mặc định theo mẫu |
-| `TEN_HANG` | Ô *Tên hàng (Điều 1)* trên app: lấy cột *Tên hàng* của NCC, trống thì tự điền theo mẫu HĐ (chai) hoặc phụ lục đã chọn (vảy) |
-| `TD_A`, `TD_B`, `TD_HKD` | “, đăng ký thay đổi lần thứ N ngày dd/mm/yyyy” (trống nếu chưa thay đổi) |
-| `FAX_TXT` | “Fax: …” nếu công ty có số fax |
-| `IS_DN`, `IS_HKD` | Dùng với `{{?IS_DN}}` / `{{?IS_HKD}}` để giữ khối thông tin đúng loại Bên B |
-| `NGUOI_KY_B` | Người ký Bên B (người đại diện DN hoặc chủ hộ) |
-| `TEN_CTY_THUONG` | Tên công ty Bên A viết thường chữ cái đầu |
-| `SO_UY_QUYEN`, `NGAY_UY_QUYEN` | Trống nếu người ký là đại diện theo pháp luật (dòng ủy quyền tự xóa) |
-
-## 5. Cấu trúc thư mục
+App web tĩnh (HTML/JS) chạy trên GitHub Pages, dữ liệu và đăng nhập dùng Supabase.
 
 ```
-dist/index.html          App hoàn chỉnh (1 file) – mở là dùng
-mau/                     Mẫu Word, file Excel mẫu, cau-hinh.json (danh mục hợp đồng, mặt hàng, giá trị mặc định)
-src/engine.js            Đọc Excel, điền mẫu Word (chạy trên trình duyệt)
-src/app.js               Giao diện
-src/styles.css, fonts.css
-vendor/jszip.min.js      Thư viện đọc/ghi file zip (MIT)
-build.mjs                Đóng gói thành dist/index.html (Node.js 18+, không cần cài gói)
-.github/workflows/       Tự đưa lên GitHub Pages
+docs/index.html                         Giao diện app (GitHub Pages phục vụ thư mục docs/)
+docs/config.js                          URL + publishable key Supabase
+supabase/migrations/001_init.sql        Tạo schema, phân quyền, trigger audit
+supabase/migrations/001_init_rollback.sql
+supabase/migrations/002_password_login.sql    Đăng nhập email + mật khẩu, mã kích hoạt
+supabase/migrations/002_password_login_rollback.sql
+supabase/migrations/003_teams_notify.sql      Tự nhắn Teams riêng cho từng nhân sự
+supabase/migrations/003_teams_notify_rollback.sql
+supabase/migrations/003b_teams_card_format.sql  Chỉ chạy nếu đã chạy bản 003 cũ
+supabase/migrations/004_teams_card_v2.sql     Card Teams mới (màu theo loại tin, nút mở thẳng hồ sơ)
+supabase/migrations/004_teams_card_v2_rollback.sql
+supabase/migrations/005_pic_email_iform.sql   PIC lấy email làm căn cứ + lưu chi tiết phiếu iForm
+supabase/migrations/005_pic_email_iform_rollback.sql
+supabase/migrations/006_dept_head_assign.sql  Trưởng phòng & phân công PIC
+supabase/migrations/006_dept_head_assign_rollback.sql
+supabase/migrations/007_comment_mentions.sql  Tag @ trong trao đổi + card Teams
+supabase/migrations/007_comment_mentions_rollback.sql
+supabase/migrations/008_access_log.sql        Ghi lượt truy cập + thống kê cho Owner
+supabase/migrations/008_access_log_rollback.sql
+supabase/migrations/009_customers_project_code.sql  Danh bạ khách hàng + mã dự án
+supabase/migrations/009_customers_project_code_rollback.sql
+supabase/migrations/010_rename_app.sql        Đổi tên app trên card Teams
+supabase/migrations/010_rename_app_rollback.sql
+supabase/migrations/011_no_trial.sql          Nút "Không trial": bước 4 → thẳng bước 7
+supabase/migrations/011_no_trial_rollback.sql
+.github/workflows/backup.yml            Backup hằng tuần (mã hóa, giữ 90 ngày)
 ```
 
-## Hướng dẫn sử dụng trong app
+## Cách bảo mật hoạt động
 
-Nút **Hướng dẫn** trên header (và link *Xem hướng dẫn* ở bước 1) mở trang hướng dẫn: mục lục bên trái, nội dung từng bước kèm ảnh chụp app, nút **Xuất PDF**.
+- Trình duyệt chỉ được **đọc** dữ liệu (Row Level Security), và chỉ khi email đã có trong bảng `app_users` ở trạng thái hoạt động.
+- Mọi thao tác **ghi** đi qua hàm RPC trong database (`fn_save_task`, `fn_decide_gate`, …). Hàm kiểm tra phòng ban, bước hiện tại, trường được phép nhập và dữ liệu bắt buộc. Sửa giao diện hay gọi API trực tiếp cũng không vượt qua được.
+- Không có xóa cứng: trigger chặn `DELETE`; hủy dự án, gỡ quyền đều là đổi trạng thái kèm lý do.
+- Mọi thay đổi được trigger ghi vào `audit_log` (giá trị cũ, mới, người, phòng ban, thời điểm). `audit_log` chỉ ghi thêm.
 
-| File | Nội dung |
-|---|---|
-| `src/guide.html` | Nội dung trang hướng dẫn |
-| `src/guide.css`, `src/guide.js` | Giao diện, mục lục, Xuất PDF |
-| `src/huong-dan/*.jpg`, `logo.png` | Ảnh chụp app – `build.mjs` nhúng thành data URI |
+## Cài đặt lần đầu
 
-Khi giao diện app đổi, chụp lại ảnh và dựng lại các file trên để hướng dẫn khớp với app.
+1. **Tạo project Supabase** (region Southeast Asia – Singapore). Nên có thêm một project thứ hai để thử (staging).
+2. **Chạy migration** trong SQL Editor, lần lượt:
+   - `supabase/migrations/001_init.sql`
+   - `supabase/migrations/002_password_login.sql`
+3. **Cấu hình đăng nhập:** Authentication → Sign In / Providers → Email: bật Email provider, **tắt "Confirm email"**. App không gửi email nên không cần SMTP.
+4. **Tạo Owner đầu tiên** (SQL Editor), lấy mã kích hoạt ở cột kết quả:
+   ```sql
+   insert into public.app_users (email, display_name, full_name, dept_code, app_role, status)
+   values ('email-cua-ban@congty.vn', 'Tên hiển thị', 'Họ và tên đầy đủ', 'RD', 'owner', 'invited');
+   select public.fn_issue_activation(id) as ma_kich_hoat
+   from public.app_users where email = 'email-cua-ban@congty.vn';
+   ```
+   Mở app → "Kích hoạt tài khoản / quên mật khẩu" → nhập email, mã, đặt mật khẩu.
+5. **Điền `docs/config.js`:** Settings → API Keys → Project URL và Publishable key (`sb_publishable_...`). Không đưa secret key hay mật khẩu database vào repo.
+6. **Bật GitHub Pages:** Settings → Pages → Deploy from a branch → `main` / thư mục `/docs`.
+   GitHub Pages miễn phí chỉ dùng với repo public; muốn repo private thì dùng gói trả phí hoặc Cloudflare Pages / Netlify.
+
+## Đăng nhập và quản lý nhân sự
+
+- Owner thêm nhân sự ở tab **Quản trị người dùng** → app hiện **mã kích hoạt** (8 ký tự, hết hạn 7 ngày, khóa sau 5 lần nhập sai). Gửi mã cho nhân sự qua kênh nội bộ.
+- Nhân sự mở app → "Kích hoạt tài khoản / quên mật khẩu" → email + mã + tự đặt mật khẩu. Các lần sau đăng nhập bằng email + mật khẩu.
+- **Quên mật khẩu:** Owner bấm **Cấp mã mới** cho người đó; nhân sự kích hoạt lại bằng mã mới để đặt mật khẩu mới.
+- Nếu app báo "Email này đã có tài khoản đăng nhập cũ": Owner xóa tài khoản đó ở Supabase → Authentication → Users, rồi nhân sự kích hoạt lại bằng cùng mã.
+- Owner quên mật khẩu: chạy lại câu `select public.fn_issue_activation(...)` ở bước 4 trong SQL Editor để lấy mã mới.
+
+## Thông báo Teams
+
+- Migration `003_teams_notify.sql` tự nhắn Teams riêng (qua Flow bot) khi: dự án sang bước mới, Kế hoạch chốt ngày có mẫu, dự án bị hủy hoặc hoàn thành.
+- Người nhận: PIC của phòng trong dự án (tên PIC trùng tên hiển thị hoặc họ tên người dùng); không khớp thì gửi tất cả người dùng đang hoạt động của phòng.
+- Cấu hình trong SQL Editor:
+  ```sql
+  update public.app_settings set value = '<URL workflow>' where key = 'teams_webhook_url';
+  update public.app_settings set value = 'https://<user>.github.io/<repo>/' where key = 'app_url';
+  -- tạm ngưng: update public.app_settings set value = 'false' where key = 'teams_enabled';
+  ```
+- Migration `004_teams_card_v2.sql` đổi tin nhắn sang card cùng khung: dòng "Bạn có 0X công việc / thông báo mới", dải màu (lam: đến lượt, vàng: thông báo, đỏ: hủy, xanh lá: hoàn thành), 4 dòng thông tin và nút "Mở hồ sơ" mở thẳng `<app_url>#p-<id>`. Quay lại card cũ: chạy `004_teams_card_v2_rollback.sql`.
+- Kiểm tra đã gửi: `select * from public.notify_log order by id desc limit 20;`
+  và kết quả HTTP: `select id, status_code, content from net._http_response order by id desc limit 20;`
+
+## Backup hằng tuần
+
+Workflow chạy 01:00 sáng thứ Hai (giờ VN), có thể chạy tay ở tab Actions.
+
+1. Settings → Secrets and variables → Actions, thêm:
+   - `SUPABASE_DB_URL`: Supabase → Connect → **Session pooler** → connection string (đã thay mật khẩu). Dùng Session pooler vì máy GitHub Actions dùng IPv4.
+   - `BACKUP_PASSPHRASE`: mật khẩu mã hóa bản backup. Lưu ở nơi an toàn; mất mật khẩu là không giải mã được.
+2. Chạy tay lần đầu để kiểm tra. File backup nằm trong mục Artifacts của lần chạy, giữ 90 ngày.
+
+**Khôi phục (nên làm thử ít nhất mỗi quý trên project staging):**
+
+```bash
+gpg --decrypt dtrg-backup-YYYYMMDD-HHMM.dump.gpg > backup.dump
+# Project đích chưa có bảng của app (project mới, chưa chạy 001_init.sql):
+pg_restore --no-owner --no-privileges --schema=public -d "<SESSION_POOLER_URL_DICH>" backup.dump
+```
+
+Sau khi khôi phục sang project Supabase khác, tài khoản đăng nhập là mới nên cần cho người dùng liên kết lại:
+
+```sql
+update public.app_users set auth_user_id = null, status = 'invited'
+where status = 'active' and is_deleted = false;
+```
+
+Lưu ý: chỉ schema `public` được sao lưu (dữ liệu app). Cấu hình Authentication, publication realtime cần làm lại theo mục Cài đặt.
+
+## Thay đổi quy trình hoặc schema
+
+- Mọi thay đổi qua file migration mới (`002_...sql` kèm `002_..._rollback.sql`), lưu trong repo, chạy staging trước rồi mới production. Không sửa tay dữ liệu production.
+- Danh sách ô/bước nằm ở bảng `task_blocks`, `task_defs`, `field_defs` (server dùng để kiểm tra quyền) và hằng `TK`, `B`, `F` trong `docs/index.html` (giao diện). Hai nơi phải khớp nhau.
+
+## Lưu ý vận hành gói Supabase miễn phí
+
+- Project tạm dừng sau 7 ngày không có hoạt động; vào Dashboard bấm Restore để chạy lại. Khi cả công ty dùng hằng ngày, cân nhắc gói Pro.
+- Mỗi lần đọc, Supabase trả tối đa 1.000 dòng; app hiện đọc toàn bộ dự án một lần. Khi dữ liệu vượt mức này, cần thêm phân trang.
+
+## Nhập phiếu iForm (file Word) – từ bản 005
+
+- Kinh doanh bấm "Thêm mẫu mới", kéo thả hoặc chọn file .docx xuất từ iForm (Phiếu đề xuất gửi mẫu khách hàng).
+- File được đọc ngay trên trình duyệt, không gửi đi đâu. App tự điền: Iform, Ngày nhận yêu cầu, Đơn vị nhận mẫu, Ứng dụng, Ngành (ghép Dòng sản phẩm + Công nghệ), Yêu cầu đặc biệt (dòng đầu), PIC Sale (theo email người lập phiếu), Số lượng (bước 2).
+- Mục đích để trống cho sales tự chọn. Các mục còn lại lưu vào "Chi tiết từ phiếu iForm" (cột `iform_detail`), xem lại được trong hồ sơ.
+
+## PIC theo email – từ bản 005
+
+- Ô PIC Sale / R&D / Kế hoạch phải chọn từ danh sách tài khoản; database lưu email (`*_pic_email`), tên tự đồng bộ theo tên hiển thị.
+- Thông báo Teams gửi theo email PIC; hồ sơ chưa gắn email thì gửi như cũ.
+- Sau khi chạy 005, xem các hồ sơ còn PIC chưa gắn tài khoản bằng câu truy vấn ở cuối file migration.
+
+## Trưởng phòng & phân công PIC – từ bản 006
+
+- Owner bật cột "Trưởng phòng" trong Quản trị người dùng (Kinh doanh, R&D, Kế hoạch; mỗi phòng có thể nhiều người). Đổi phòng ban thì tự bỏ đánh dấu.
+- Hồ sơ chưa có PIC của một phòng: card Teams gửi trưởng phòng ("Cần phân công PIC …"); phòng chưa có trưởng phòng thì gửi cả phòng như cũ.
+- Trưởng phòng (hoặc Owner) mở hồ sơ, dùng khung "Chưa phân công PIC …" để chọn người; có thể "Đổi PIC" về sau.
+- Người được chọn làm PIC (qua phân công hoặc ô 3 / ô 7) nhận card "Bạn được phân công". Tự chọn chính mình thì không gửi.
+- Thứ tự chọn người nhận Teams của một phòng: email PIC → tên PIC (hồ sơ cũ) → trưởng phòng → cả phòng.
+
+## Không trial – từ bản 011
+
+- Ở bước 4, sau khi quyết định Khả thi, R&D có nút **Không trial** cạnh "Xác nhận xong ô 6"; bắt buộc ghi lý do / nguồn mẫu.
+- Ô 6–11 được ghi là "xong · bỏ qua" (`project_tasks.skipped`), bước 5 và 6 hiện gạch sọc "Bỏ qua"; dự án sang bước 7, Kinh doanh nhận card Teams đến lượt, Kế hoạch không nhận gì.
+- **Bỏ "Không trial"** (R&D) quay lại ô 6, chỉ được khi bước 7 chưa có ô nào xác nhận.

@@ -1,6 +1,0 @@
-# Không đưa dữ liệu NCC thật lên GitHub
-*.xlsx
-!mau/Mau_Data_HoSo_NCC.xlsx
-~$*
-.DS_Store
-Thumbs.db
