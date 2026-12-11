@@ -1,0 +1,124 @@
+{
+"cues": [
+[
+0.18,
+"Hướng dẫn sử dụng app Quản lý dự án, Gửi mẫu. App giúp Kinh doanh, a-èn-đi, và Kế hoạch cùng theo dõi chín bước gửi mẫu cho khách hàng."
+],
+[
+9.11,
+"Mở app, đăng nhập bằng email công ty và mật khẩu. Lần đầu sử dụng, bấm Kích hoạt tài khoản và nhập mã do Owner cấp."
+],
+[
+18.71,
+"Đây là màn hình Công việc. Mỗi dòng là một dự án, chín cột là chín bước, tên phòng phụ trách ghi ngay dưới số bước."
+],
+[
+26.45,
+"Ô có viền cam là bước đang đến lượt phòng bạn. Dòng có nhãn Đến lượt là việc bạn cần làm."
+],
+[
+32.78,
+"Cột bên phải liệt kê công việc đến hạn, hồ sơ chờ lâu nhất nằm trên cùng. Bấm vào thẻ để mở hồ sơ."
+],
+[
+40.61,
+"Kinh doanh tạo hồ sơ mới bằng nút Thêm mẫu mới ở thanh bên trái."
+],
+[
+45.25,
+"Kéo thả file Word của phiếu ai-Form vào khung này. App tự đọc phiếu và điền sẵn bước một."
+],
+[
+51.05,
+"Các ô nền xanh có nhãn ai-Form được lấy từ phiếu. Ngay dưới tên khách hàng là mã khách và mã dự án sẽ tạo."
+],
+[
+58.51,
+"Sửa lại ô nào cần sửa, ví dụ rút gọn ứng dụng sản phẩm, rồi chọn lại mục đích gửi mẫu."
+],
+[
+66.35,
+"Cuối cùng bấm Tạo hồ sơ, xác nhận bước một. Phòng a-èn-đi nhận thông báo qua Teams."
+],
+[
+71.41,
+"Hồ sơ mới nằm cuối bảng, bước hai đang đến lượt a-èn-đi."
+],
+[
+75.31,
+"Phần bốn. Trưởng phòng a-èn-đi phân công người phụ trách."
+],
+[
+78.61,
+"Hồ sơ chưa có người phụ trách sẽ có chuông cam, và nằm trong mục Cần phân công ở cột phải."
+],
+[
+86.31,
+"Mở hồ sơ, gõ tên vào ô vàng rồi chọn người từ danh sách gợi ý. Chỉ trưởng phòng hoặc Owner làm được việc này."
+],
+[
+93.61,
+"Bấm Phân công, người được chọn nhận thẻ Teams ngay. Muốn đổi, chỉ cần bấm vào ô pi-ai-xi và chọn người khác."
+],
+[
+100.28,
+"Phần năm. Làm và xác nhận một bước."
+],
+[
+103.02,
+"Mở hồ sơ đang đến lượt mình bằng cách bấm vào dòng trong bảng."
+],
+[
+108.78,
+"Nhập đủ các ô có dấu sao. Chưa xong thì bấm Lưu nháp, xong thì bấm Xác nhận xong ô."
+],
+[
+115.72,
+"Ô ba đã hoàn tất, người làm và thời gian được ghi lại. Nếu cần sửa, bấm Bỏ xác nhận để sửa."
+],
+[
+122.35,
+"Phần sáu. Trường hợp không cần chạy trai-ồ."
+],
+[
+125.09,
+"Nếu đã có mẫu sẵn, ở bước bốn sau khi chốt khả thi, a-èn-đi có thể chuyển thẳng sang bước bảy gửi mẫu."
+],
+[
+135.09,
+"Bấm Không trai-ồ, ghi lý do hoặc nguồn mẫu, rồi bấm Xác nhận không trai-ồ."
+],
+[
+139.62,
+"Bước năm và sáu được đánh dấu bỏ qua. Kinh doanh nhận thông báo đến lượt gửi mẫu."
+],
+[
+147.45,
+"Trong bảng, các bước bỏ qua hiện sọc chéo. Bấm nhầm thì mở hồ sơ và chọn Bỏ không trai-ồ."
+],
+[
+153.55,
+"Phần bảy. Trao đổi và nhắc tên."
+],
+[
+158.89,
+"Mục Trao đổi nằm cuối mỗi hồ sơ. Tin nhắn có nhắc tên bạn được tô màu và gắn nhãn Nhắc bạn."
+],
+[
+165.35,
+"Gõ a-còng để nhắc tên một người. Người đó nhận thông báo Teams, bấm vào là mở đúng hồ sơ."
+],
+[
+173.81,
+"Tab Danh sách tổng hợp giúp tìm theo mã dự án, khách hàng, mã sản phẩm hay pi-ai-xi, xem theo hồ sơ hoặc theo khách hàng."
+],
+[
+181.55,
+"Tab Hướng dẫn có danh mục bên trái, từng bước kèm hình chụp, và video này ở đầu trang."
+],
+[
+187.28,
+"Tóm lại, mỗi phòng chỉ cần nhìn vào ô đến lượt của mình. Chúc bạn làm việc hiệu quả."
+]
+]
+}
