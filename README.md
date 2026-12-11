@@ -142,10 +142,11 @@ Lưu ý: chỉ schema `public` được sao lưu (dữ liệu app). Cấu hình 
 - **Bỏ "Không trial"** (R&D) quay lại ô 6, chỉ được khi bước 7 chưa có ô nào xác nhận.
 
 ## Tab Hướng dẫn & video
-- Tab **Hướng dẫn**: danh mục bên trái (Bắt đầu, Làm việc hằng ngày, Kinh doanh, R&D, Kế hoạch, Trưởng phòng, Owner, Hỗ trợ), bên phải là một trang cuộn, mỗi mục có ảnh chụp app kèm số chú thích. Nhóm thuộc vai trò của người đang đăng nhập có nhãn “của bạn”. Nút **Xuất PDF** in trang hướng dẫn (chọn “Lưu dưới dạng PDF”).
+- Tab **Hướng dẫn**: mục lục drill down theo chức năng (Bắt đầu, Tạo hồ sơ gửi mẫu, Làm & xác nhận bước, Phân công PIC, Không trial, Trao đổi & thông báo, Tra cứu, Quản trị, Hỗ trợ). Bấm một chức năng mới mở các mục con; mỗi mục có ảnh chụp app kèm số chú thích. Chức năng liên quan vai trò người đang đăng nhập có nhãn “của bạn”. Nút **Tải PDF** tải file `docs/huong-dan/Huong-dan-Gui-mau.pdf` (bìa, mục lục bấm được, mỗi mục một trang, bookmark); thiếu file thì mở hộp thoại in.
 - Ảnh, video và lời đọc nằm trong `docs/huong-dan/`:
   - `*.jpg`: ảnh chụp app chạy với dữ liệu hư cấu (người, khách hàng đều không có thật).
   - `huong-dan-gui-mau.mp4`: video 1920×1080, phụ đề in sẵn trên hình.
   - `huong-dan-gui-mau.json`: lời đọc theo mốc thời gian. App đọc bằng giọng tiếng Việt có sẵn của trình duyệt (Edge: HoaiMy / NamMinh); máy không có giọng tiếng Việt thì chỉ xem phụ đề.
+- Video không phát được: app tự thử tải lại một lần, rồi kiểm tra file có trên GitHub Pages không và báo rõ (chưa có file / có file nhưng chưa tải được).
 - Đang xem tab Hướng dẫn thì dữ liệu nạp lại không vẽ lại trang, để video và giọng đọc không bị ngắt.
 - Đổi giao diện hoặc quy trình: chụp lại ảnh, dựng lại video, sửa lời đọc trong file JSON (cách đọc đã chốt: R&D → “a-èn-đi”, iForm → “ai-Form”, PIC → “pi-ai-xi”, trial → “trai-ồ”, @ → “a-còng”).
